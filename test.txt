@@ -1,0 +1,7 @@
+Hello, this is line one
+Line two is here
+ 
+Line four after an empty line
+A much longer line to check that your get_next_line handles lines bigger than a small BUFFER_SIZE without problems
+Short
+Last line without newline
