@@ -6,7 +6,7 @@
 /*   By: gukumar <gukumar@student.42lisboa.com>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 13:38:37 by gukumar           #+#    #+#             */
-/*   Updated: 2026/12/14 23:44:34 by gukumar          ###   ########.fr       */
+/*   Updated: 2026/12/15 18:21:18 by gukumar          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,12 +22,41 @@ int	ft_strlen(char *str)
 	return (strlen);
 }
 
+int	fill_stash(int fd, char *stash, char **line)
+{
+	int	ret;
+
+	if (stash[0] != '\0')
+		return (1);
+	ret = read(fd, stash, BUFFER_SIZE);
+	if (ret < 0)
+	{
+		free(*line);
+		*line = NULL;
+		stash[0] = '\0';
+		return (-1);
+	}
+	stash[ret] = '\0';
+	return (ret);
+}
+
+void	copy_n(char *dst, char *src, int n)
+{
+	int	ndx;
+
+	ndx = 0;
+	while (ndx < n)
+	{
+		dst[ndx] = src[ndx];
+		ndx++;
+	}
+}
+
 char	*append_to_line(char *line, char *stash)
 {
 	int		line_len;
 	int		stash_len;
 	char	*new_line;
-	int		ndx;
 
 	line_len = 0;
 	while (line != NULL && line[line_len])
@@ -43,17 +72,8 @@ char	*append_to_line(char *line, char *stash)
 		free(line);
 		return (NULL);
 	}
-	ndx = 0;
-	while (ndx < line_len)
-	{
-		new_line[ndx] = line[ndx];
-		ndx++;
-	}
-	while (ndx < (line_len + stash_len))
-	{
-		new_line[ndx] = stash[ndx - line_len];
-		ndx++;
-	}
+	copy_n(new_line, line, line_len);
+	copy_n(new_line + line_len, stash, stash_len);
 	new_line[line_len + stash_len] = '\0';
 	free(line);
 	return (new_line);

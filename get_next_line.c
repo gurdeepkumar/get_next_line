@@ -6,7 +6,7 @@
 /*   By: gukumar <gukumar@student.42lisboa.com>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 13:38:00 by gukumar           #+#    #+#             */
-/*   Updated: 2026/12/14 23:49:04 by gukumar          ###   ########.fr       */
+/*   Updated: 2026/12/15 18:19:12 by gukumar          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,19 +24,9 @@ char	*get_next_line(int fd)
 	line = NULL;
 	while (1)
 	{
-		if (stash[0] == '\0')
-		{
-			ret = read(fd, stash, BUFFER_SIZE);
-			if (ret < 0)
-			{
-				free(line);
-				stash[0] = '\0';
-				return (NULL);
-			}
-			else if (ret == 0)
-				return (line);
-			stash[ret] = '\0';
-		}
+		ret = fill_stash(fd, stash, &line);
+		if (ret <= 0)
+			return (line);
 		line = append_to_line(line, stash);
 		if (line == NULL)
 		{
